@@ -37,6 +37,7 @@ PORT = 8101
 HOSTS = set()  # set by serve()
 PAGE = Path(__file__).with_name("record_ui.html").read_bytes()
 LABELS = "episode_labels.csv"
+KEYS = {"a", "b", "c", "d"}  # keys the page may press; the eval page adds its own
 
 # The same flags LeRobot's own key listener sets; record() and record_loop() read them every tick.
 events = {"exit_early": False, "rerecord_episode": False, "stop_recording": False}
@@ -188,7 +189,7 @@ class Handler(BaseHTTPRequestHandler):
             key = json.loads(self.rfile.read(min(int(self.headers.get("Content-Length") or 0), 100)))["key"]
         except (ValueError, KeyError, TypeError):
             return self.send(400)
-        if key not in ("a", "b", "c", "d"):
+        if key not in KEYS:
             return self.send(400)
         press(key)
         self.send(200, self.snapshot())
@@ -199,7 +200,11 @@ class Handler(BaseHTTPRequestHandler):
 
 def serve(port=PORT):
     """Start the page server; port 0 picks a free port (self-test). Returns the page URL."""
-    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    try:
+        server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    except OSError as e:  # usually an earlier page still running, e.g. stuck after Ctrl+C while loading
+        sys.exit(f"Port {port} is busy ({e.strerror}): an earlier recording or eval page is probably still running. "
+                 f"Find it with `lsof -i :{port}`, end it with `kill <PID>`, then start again.")
     port = server.server_address[1]
     HOSTS.update({f"127.0.0.1:{port}", f"localhost:{port}"})
     threading.Thread(target=server.serve_forever, daemon=True).start()
