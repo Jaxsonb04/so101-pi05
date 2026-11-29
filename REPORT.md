@@ -46,8 +46,9 @@ These are the five that best show how I work: isolate before replacing, check th
 **Symptom:** recordings stopped with "latest frame is too old": the wrist camera sent nothing for half a second.
 **First guess, wrong:** both cameras share a USB hub, so I blamed bandwidth and tried a compressed video format. macOS ignores that setting, so it couldn't have been the fix.
 **Isolation:** the macOS system log showed the wrist camera physically disconnecting and reconnecting about 30 ms later, at the exact moment each recording stopped: **193 times in one evening**, against once for the overhead camera on the same hub. That ruled out my code (it happened with nothing running) and bandwidth. Reseating the plug didn't help: a 10-minute soak test still dropped after 80 seconds. Then I swapped the two cameras between hub sockets, and **the drops followed the camera, not the socket**.
-**Root cause:** the wrist camera's cable or plug, which flexes every time the arm moves.
+**Most likely cause:** the wrist camera's cable or plug, which flexes every time the arm moves.
 **Decision:** no automatic reconnect, because it would hide the fault without saving the interrupted take. A drop ends the episode being recorded, and the recording page picks up where it left off. A new cable is the fix.
+**Update, after the finish:** I replaced the wrist camera, cable included, and taped the new cable at the wrist for strain relief. The same 10-minute soak test came back clean, so the frequent drops are gone. The camera and cable were replaced together, so this doesn't tell the two apart.
 
 ### 21 failed trials that weren't the model's fault (integration)
 
@@ -181,7 +182,7 @@ Every fault I hit, grouped by type. "Isolation" is how I found the cause.
 | "Device not configured" during leader setup | Both cables, 50 reads each, same setup | Not the cable: both passed 50 of 50 | Didn't recur; kept the cable |
 | One follower motor missing from the scan | Reseated its cable | Loose connector | 6 of 6 on every scan after |
 | Gripper communication error on the first start after a break | Re-ran the same command | Intermittent; cleared on retry | Logged in the runbook's troubleshooting table |
-| Wrist camera dropped out | System log, soak test, swapped hub sockets | The camera's cable or plug | Open: new cable. A drop ends that episode; the page resumes |
+| Wrist camera dropped out | System log, soak test, swapped hub sockets | The camera's cable or plug | Fixed after the finish: camera and cable replaced; 10-minute soak clean |
 | No cameras found | Checked macOS privacy settings | Terminal had no camera permission | Granted it |
 
 ### Firmware, software and integration
@@ -267,7 +268,7 @@ Every fault I hit, grouped by type. "Isolation" is how I found the cause.
 
 | Issue | State |
 | --- | --- |
-| Wrist camera cable | Isolated to the camera's cable or plug; replacement not done |
+| Wrist camera cable | Fixed after the finish: camera and cable replaced, strain relief at the wrist, 10-minute soak clean |
 | Grasp stall | Every failed trial contains one; needs correction data |
 | Toolbox pushed by the arm | At least 2 trials per checkpoint; the box is only taped |
 | Two crashes during the November 12 eval | Cause not captured |
@@ -278,7 +279,7 @@ Every fault I hit, grouped by type. "Isolation" is how I found the cause.
 
 ### Hardware and test
 
-- Replace the wrist camera cable and route it with strain relief at the wrist; then repeat the 10-minute soak test as the pass criterion.
+- Run a longer soak on the new wrist camera cable, like a full session. Ten clean minutes doesn't rule out a rarer drop.
 - Log USB disconnects automatically during every session, so dropouts show up as data instead of surprises.
 - Put an oscilloscope on the servo bus to see the communication errors directly, and measure supply voltage under load and servo temperature over a long session.
 - Bolt the toolbox to a fixture so the arm can't move it mid-trial.
