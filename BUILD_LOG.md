@@ -371,4 +371,4 @@ That's where the project ends. I wrote up the whole thing in a [project report](
 
 1. Record corrections where the arm stalls (DAgger): strips at the box's left edge and near the base, and the screwdriver near the base, beside the box and at the far edges. Add demos that back off after a miss. Then retrain.
 2. Test the next model on fewer layouts with repeats.
-3. Replace the wrist camera cable.
+3. ~~Replace the wrist camera cable.~~ Done after the finish: I replaced the camera, cable included, and the 10-minute soak test came back clean.
