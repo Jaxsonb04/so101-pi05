@@ -42,7 +42,7 @@ The first teleoperation, where I move the leader and the follower copies it, was
 
 I suspected LeRobot's code for the startup movement. It switched the motors on before telling them where to be, so I thought they could jump toward an old target. I changed the order locally, and I fixed shutdown so it releases every motor even if one of them throws an error. I wrote tests that reproduced both code paths before I changed them.
 
-*Correction, December 5:* the startup theory was wrong. These servos hold still when switched on, so the wrist moved for some other reason. The shutdown bug was real, and LeRobot has since fixed it the same way.
+*Correction, December 5:* the startup theory was almost certainly wrong. These servos very likely hold still when switched on (not tested on the arm), so the wrist moved for some other reason. The shutdown bug was real, and LeRobot has since fixed it the same way.
 
 The slowness was my own fault. I'd added a speed limit as a "safety" measure, and all it did was make the follower lag and fill the screen with warnings. With the official command and no changes, it ran smoothly at about 60 updates a second. Lesson learned: start with the standard setup and change one thing at a time.
 

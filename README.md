@@ -31,7 +31,7 @@
 - **Tracked down 35 problems** across mechanical, electrical, software and data, each traced to its root cause and written up in the [report](REPORT.md#7-fault-log).
 - **Built the test tools the job needed:** a recording page, a scoring page, and a review tool that marks every pick, drop and pause on the video.
 - **Tested it like a fleet robot:** the same 20 layouts and the same rules for every model, every trial recorded and reviewed.
-- **Fixed a motor-safety bug in LeRobot:** one motor's error at shutdown left the motors after it holding torque. Reproduced it in tests first, then fixed it ([patch](patches/lerobot-so101-startup-shutdown.patch)). LeRobot's later motor rewrite fixed it the same way.
+- **Found a motor-safety bug in LeRobot:** one motor's error at shutdown left the motors after it holding torque. Reproduced it in tests first, then fixed it locally ([patch](patches/lerobot-so101-startup-shutdown.patch)). LeRobot's later motor rewrite fixed it the same way.
 
 ## Problems found and fixed
 

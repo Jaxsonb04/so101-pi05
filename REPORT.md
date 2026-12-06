@@ -65,7 +65,7 @@ These are the five that best show how I work: isolate before replacing, check th
 **Symptom:** at shutdown the elbow reported an overload, and at startup the follower's wrist moved on its own.
 **Isolation:** I read LeRobot's code. Shutdown stopped at the first motor that threw an error, so the motors after it kept holding torque and the port was never closed. Startup switched torque on before writing a target position, and I suspected that let a servo jump toward a stale or zero target.
 **Fix:** shutdown now tries every motor and always closes the port, then reports all errors together. Startup also writes each joint's present position as its target before torque goes on. Tests reproduced both code paths first; 11 tests pass. The change is in [patches/](patches/lerobot-so101-startup-shutdown.patch) and applies cleanly to the LeRobot version this project pins.
-**Correction, December 5:** before offering the fix to LeRobot, I checked it against current upstream. LeRobot's motor rewrite had already fixed the shutdown bug the same way. The startup theory didn't hold up: the servos' target reads 0 at power-up, and stock LeRobot switches torque on with it, yet arms don't swing toward 0. So these servos hold their position when torque turns on, and the startup change wasn't needed. The wrist movement's cause is still unknown. I didn't send the pull request.
+**Correction, December 5:** before offering the fix to LeRobot, I checked it against current upstream. LeRobot's motor rewrite had already fixed the shutdown bug the same way. The startup theory didn't hold up: the servos' target reads 0 at power-up, and stock LeRobot switches torque on with it, yet arms don't swing toward 0. So these servos almost certainly hold their position when torque turns on (not tested on the arm), and the startup change wasn't needed. The wrist movement's cause is still unknown. I didn't send the pull request.
 
 ### The arms didn't line up (calibration)
 
@@ -273,7 +273,7 @@ Every fault I hit, grouped by type. "Isolation" is how I found the cause.
 | Toolbox pushed by the arm | At least 2 trials per checkpoint; the box is only taped |
 | Two crashes during the November 12 eval | Cause not captured |
 | One trial per layout | Too noisy to rank checkpoints |
-| Wrist moved on its own at the first startup | Cause unknown. LeRobot switching torque on before a target was ruled out December 5 |
+| Wrist moved on its own at the first startup | Cause unknown. LeRobot switching torque on before a target is very unlikely (December 5 check) |
 
 ## 11. Potential next steps
 
