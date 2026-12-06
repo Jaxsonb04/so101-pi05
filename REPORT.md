@@ -60,11 +60,12 @@ These are the five that best show how I work: isolate before replacing, check th
 
 <p align="center"><img src="media/2026-11-10-camera-swap.jpg" width="560" alt="Top row: the training data, overhead view in the top slot and gripper view in the wrist slot. Bottom row: the eval run, with the two views in each other's slots"></p>
 
-### The follower lurched on startup (firmware and software, motor safety)
+### Shutdown left motors holding torque (software, motor safety)
 
-**Symptom:** at startup the follower's wrist moved on its own, and at shutdown the elbow reported an overload.
-**Isolation:** I read LeRobot's startup code. It switched motor torque on before writing a target position, so a servo could jump toward a stale or zero target. Shutdown stopped at the first motor that threw an error, leaving the others holding torque.
-**Fix:** configure with torque off, read every joint's present position, write those as the targets, and only then enable torque. Shutdown now tries every motor and always closes the port, then reports all errors together. I wrote tests that reproduce both bugs first; 11 tests pass. The change is in [patches/](patches/lerobot-so101-startup-shutdown.patch) and applies cleanly to the LeRobot version this project pins.
+**Symptom:** at shutdown the elbow reported an overload, and at startup the follower's wrist moved on its own.
+**Isolation:** I read LeRobot's code. Shutdown stopped at the first motor that threw an error, so the motors after it kept holding torque and the port was never closed. Startup switched torque on before writing a target position, and I suspected that let a servo jump toward a stale or zero target.
+**Fix:** shutdown now tries every motor and always closes the port, then reports all errors together. Startup also writes each joint's present position as its target before torque goes on. Tests reproduced both code paths first; 11 tests pass. The change is in [patches/](patches/lerobot-so101-startup-shutdown.patch) and applies cleanly to the LeRobot version this project pins.
+**Correction, December 5:** before offering the fix to LeRobot, I checked it against current upstream. LeRobot's motor rewrite had already fixed the shutdown bug the same way. The startup theory didn't hold up: the servos' target reads 0 at power-up, and stock LeRobot switches torque on with it, yet arms don't swing toward 0. So these servos hold their position when torque turns on, and the startup change wasn't needed. The wrist movement's cause is still unknown. I didn't send the pull request.
 
 ### The arms didn't line up (calibration)
 
@@ -85,7 +86,7 @@ These are the five that best show how I work: isolate before replacing, check th
 | Oct 3–5 | First prints, software install | Controller mount hole fit found by test prints; LeRobot verified on the Mac's GPU |
 | Oct 11–12 | Remaining 15 parts, servo setup | All parts printed on four plates; power supply measured; first motor IDs written |
 | Oct 15 | Leader servo IDs | A USB error tested against both cables before blaming either |
-| Oct 18–19 | Assembly, first teleoperation | Handle slot widened 1 mm in CAD; startup and shutdown bugs found and fixed with tests |
+| Oct 18–19 | Assembly, first teleoperation | Handle slot widened 1 mm in CAD; shutdown bug found and fixed with tests |
 | Oct 30 | Back after a break | All 12 motors checked, calibration intact |
 | Nov 4–8 | Camera mounts | Overhead stand and wrist mount printed; print orientation chosen from six options |
 | Nov 6 | Can the Mac run π0.5? | 0.64 s to plan 1.7 s of motion |
@@ -123,7 +124,7 @@ These are the five that best show how I work: isolate before replacing, check th
 - [Hugging Face LeRobot](https://github.com/huggingface/lerobot), pinned to commit `8c920c4` with `transformers==5.5.4`, on the Mac and in the cloud.
 - [π0.5](https://www.physicalintelligence.company/blog/pi05), fully fine-tuned from `lerobot/pi05_base`, with image augmentation because the recordings came from sessions with different lighting.
 - My own tools in [tools/](tools/): a [recording page](tools/record_ui.py), an [eval page](tools/eval_ui.py), a [review tool](tools/review_trials.py), and the [cloud training job](tools/train_cloud.sh).
-- A local fix to LeRobot's startup and shutdown ([patch](patches/lerobot-so101-startup-shutdown.patch)).
+- A local fix to LeRobot's shutdown ([patch](patches/lerobot-so101-startup-shutdown.patch)).
 
 ## 6. How I tested
 
@@ -189,7 +190,6 @@ Every fault I hit, grouped by type. "Isolation" is how I found the cause.
 
 | Symptom | Isolation | Root cause | Fix |
 | --- | --- | --- | --- |
-| Wrist moved on its own at startup | Read the startup code; reproduced in a test | Torque enabled before a target was set | Seed targets from present positions, then enable torque ([patch](patches/lerobot-so101-startup-shutdown.patch)) |
 | Some motors kept torque after an error at shutdown | Reproduced in a test | Shutdown stopped at the first error | Release every motor, always close the port |
 | Follower slow and laggy | Compared with the official command | A speed limit I'd added | Removed it; back to the standard setup |
 | Follower base 7° and wrist 22° off the leader | Read the calibration code; measured | Zero is the middle of the swept range; uneven sweeps | Matched the ranges: under 0.5° |
@@ -273,7 +273,7 @@ Every fault I hit, grouped by type. "Isolation" is how I found the cause.
 | Toolbox pushed by the arm | At least 2 trials per checkpoint; the box is only taped |
 | Two crashes during the November 12 eval | Cause not captured |
 | One trial per layout | Too noisy to rank checkpoints |
-| LeRobot startup and shutdown fix | Local patch with tests; not offered upstream yet |
+| Wrist moved on its own at the first startup | Cause unknown. LeRobot switching torque on before a target was ruled out December 5 |
 
 ## 11. Potential next steps
 
@@ -287,7 +287,6 @@ Every fault I hit, grouped by type. "Isolation" is how I found the cause.
 
 ### Software
 
-- Offer the startup and shutdown fix to LeRobot as a pull request, with its tests.
 - Capture full logs on every crash.
 - An automatic preflight before each trial: all motors answer, cameras in the right slots, the arm at its start pose.
 
@@ -306,7 +305,7 @@ Every fault I hit, grouped by type. "Isolation" is how I found the cause.
 | [BUILD_LOG.md](BUILD_LOG.md) | Day-by-day build log, mistakes included |
 | [RUNBOOK.md](RUNBOOK.md) | Every command, in order, from access to evaluation |
 | [tools/](tools/) | Recording page, eval page, review tool, cloud training job, practice script |
-| [patches/](patches/lerobot-so101-startup-shutdown.patch) | LeRobot startup and shutdown fix with tests, for commit `8c920c4` |
+| [patches/](patches/lerobot-so101-startup-shutdown.patch) | LeRobot shutdown fix with tests, for commit `8c920c4` |
 | [hardware/](hardware/) | The two revised printed parts and the handle revision script |
 | [media/](media/) | Photos, videos, plots and raw joint data |
 | [so101.env.example](so101.env.example) | Settings template for ports, cameras and names |

@@ -22,7 +22,7 @@ source ~/miniforge3/bin/activate lerobot
 source so101.env
 ```
 
-Optional, once: apply the startup and shutdown fix, so the follower can't jump at startup and every motor is released at shutdown. This project runs LeRobot from a source checkout at commit `8c920c4` in a `lerobot/` folder here; from that folder:
+Optional, once: apply the shutdown fix, so every motor is released at shutdown even if one reports an error. Newer LeRobot already does this. The patch's startup change is harmless but turned out not to be needed. This project runs LeRobot from a source checkout at commit `8c920c4` in a `lerobot/` folder here; from that folder:
 
 ```bash
 git apply ../patches/lerobot-so101-startup-shutdown.patch
