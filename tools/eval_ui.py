@@ -9,6 +9,8 @@ LeRobot then sends the follower back to the pose it had when the command started
 every trial, and holds it there while you reset the scene.
 
 - Every trial is saved in the rollout dataset; its result goes in trial_labels.csv there.
+- With WRIST_CAM_ID and TOP_CAM_ID set (see camera_ids.py), the cameras are opened by serial number
+  or USB port, and each judged or stopped trial's camera IDs go in camera_ids.csv there.
 - --dataset.num_episodes is the number of judged trials (pass or fail); stopped ones are extra.
 - If a trial reaches --dataset.episode_time_s, the arm goes home and the page asks 0-4 (4 = pass).
 - --continue: after a crash or restart, count the judged trials already saved by earlier runs of the
@@ -94,6 +96,7 @@ def hooks(orig_run, orig_policy_loop):
         dataset, push = ctx.data.dataset, ctx.data.dataset.push_to_hub
 
         def push_saved(*a, **k):  # upload only labels of saved trials (a save can be cut off)
+            ui.camera_ids.trim(dataset.root, dataset.num_episodes)
             labels = Path(dataset.root) / LABELS
             if labels.exists():
                 rows = [r for r in labels.read_text().splitlines()[1:] if int(r.split(",")[0]) < dataset.num_episodes]
@@ -125,6 +128,8 @@ def hooks(orig_run, orig_policy_loop):
                 f.write(HEADER + "\n")
             marks = ";".join(str(m) for m in state["marks"])
             f.write(f"{dataset.num_episodes},{result},{'' if count is None else count},{marks}\n")  # saved right after
+        if ui.bound:
+            ui.camera_ids.write_row(dataset.root, dataset.num_episodes, ui.bound)
         with ui.lock:
             state[{"pass": "passed", "fail": "failed", "stopped": "stopped"}[result]] += 1
             state["tools"] += count or 0
@@ -194,6 +199,7 @@ def selftest():
     state["target"] = 3
     tmp = Path(tempfile.mkdtemp())
     fake = FakeStrategy(tmp, 0.5)
+    ui.bound.update(wrist="SN:W1", top="SN:T1")  # as camera_ids.bind() returns them
     threading.Thread(target=run, args=(lambda: fake.run(fake.ctx),), daemon=True).start()
 
     def until(phase):
@@ -222,6 +228,8 @@ def selftest():
     rows = (tmp / LABELS).read_text().splitlines()
     assert rows[0] == HEADER and rows[2:] == ["1,stopped,,", "2,fail,2,", "3,pass,4,"]
     assert rows[1].startswith("0,pass,4,0.") and rows[1].count(";") == 0  # the mark, in seconds into the trial
+    ids = (tmp / ui.camera_ids.FILE).read_text().splitlines()  # every labelled trial, stopped ones included
+    assert ids == ["episode_index,wrist_camera,top_camera", *[f"{i},SN:W1,SN:T1" for i in range(4)]]
 
     home = Path(tempfile.mkdtemp())  # --continue: earlier runs of one repo_id, each in its own folder
     for name, labels, saved in [("rollout_x_20261112_205541", ["0,fail,2,", "1,pass,4,1.5"], 2),
@@ -263,6 +271,10 @@ def main():
             fake = FakeStrategy(Path(tmp), 30)
             return run(lambda: fake.run(fake.ctx))
 
+    try:
+        ui.bound.update(ui.camera_ids.bind(sys.argv))  # open the cameras by ID, before LeRobot reads the flags
+    except ui.camera_ids.CameraIdError as e:
+        sys.exit(str(e))
     from lerobot.rollout.strategies import episodic
     from lerobot.scripts import lerobot_rollout
 

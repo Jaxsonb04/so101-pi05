@@ -11,6 +11,8 @@ file is changed. Run it in the lerobot environment.
   --dataset.exclude_episodes="[<failed numbers>]" (printed at the end).
 - --dataset.num_episodes is the TOTAL number of passes wanted in the dataset; failed ones are extra.
 - Running the same command again continues the same dataset; earlier passes count toward the total.
+- With WRIST_CAM_ID and TOP_CAM_ID set (see camera_ids.py), the cameras are opened by serial number
+  or USB port, and each saved episode's camera IDs go in camera_ids.csv in the dataset folder.
 
     python tools/record_ui.py <the usual lerobot-record flags>
     python tools/record_ui.py --demo       # try the page without the robot
@@ -33,6 +35,8 @@ from types import SimpleNamespace
 import cv2
 import numpy as np
 
+import camera_ids
+
 PORT = 8101
 HOSTS = set()  # set by serve()
 PAGE = Path(__file__).with_name("record_ui.html").read_bytes()
@@ -45,6 +49,7 @@ state = {"phase": "connecting", "passed": 0, "failed": 0, "failed_episodes": [],
          "repo": None, "task": "", "cameras": [], "started": None, "limit": None, "decided": None,
          "last": None, "error": None}
 cameras = {}  # LeRobot's own camera objects, read for the page's video
+bound = {}  # camera ID of each slot (camera_ids.py), saved with every episode; empty if none are set
 current = {}  # the dataset being recorded
 lock = threading.Lock()
 orig_record_loop = None  # LeRobot's record_loop, or a fake one for --demo / --selftest
@@ -64,6 +69,7 @@ def press(key):
 
 def saved_labels(labels, saved):
     """Drop rows for episodes that were never saved (e.g. Ctrl+C during a save); return (passed, failed numbers)."""
+    camera_ids.trim(labels.parent, saved)
     if not labels.exists():
         return 0, []
     rows = [r for r in labels.read_text().splitlines()[1:] if int(r.split(",")[0]) < saved]
@@ -120,6 +126,8 @@ def record_loop(**kw):
         if f.tell() == 0:
             f.write("episode_index,result\n")
         f.write(f"{index},{'pass' if passed else 'fail'}\n")
+    if bound:
+        camera_ids.write_row(labels.parent, index, bound)
 
 
 def prepare_dataset_folder(root):
@@ -278,6 +286,7 @@ def selftest():
     base = serve(0)
     state["target"] = 3
     tmp = Path(tempfile.mkdtemp())
+    bound.update(wrist="SN:W1", top="SN:T1")  # as camera_ids.bind() returns them
     threading.Thread(target=run, args=(lambda: fake_record(tmp, 0.5),), daemon=True).start()
 
     def post(key, origin=base):
@@ -334,6 +343,8 @@ def selftest():
     until("done")
     assert (state["passed"], state["failed"], state["failed_episodes"]) == (3, 2, [0, 2])
     assert (tmp / LABELS).read_text() == "episode_index,result\n0,fail\n1,pass\n2,fail\n3,pass\n4,pass\n"
+    ids = (tmp / camera_ids.FILE).read_text().splitlines()  # one row per saved episode, none for cancelled ones
+    assert ids == ["episode_index,wrist_camera,top_camera", *[f"{i},SN:W1,SN:T1" for i in range(5)]]
 
     # Rerunning the same command: an empty folder is removed, a folder with episodes is continued.
     for total, kept in ((0, False), (2, True)):
@@ -402,6 +413,10 @@ def main():
     from lerobot.scripts import lerobot_record
     from lerobot.utils.constants import HF_LEROBOT_HOME
 
+    try:
+        bound.update(camera_ids.bind(sys.argv))  # open the cameras by ID, before LeRobot reads the flags
+    except camera_ids.CameraIdError as e:
+        sys.exit(str(e))
     if not any(a.startswith("--resume") for a in args) and flag("repo_id"):
         sys.argv += prepare_dataset_folder(Path(flag("root") or HF_LEROBOT_HOME / flag("repo_id")))
     if state["target"]:

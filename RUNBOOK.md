@@ -81,6 +81,21 @@ lerobot-find-cameras opencv
 
 This saves a test image from each camera. Use the images to set `WRIST_CAM` and `TOP_CAM` in `so101.env`, then source it again. The Mac's own camera also gets an index. Indexes can change after a replug, so recheck them each session.
 
+The recording and eval pages can instead find each camera by its serial number, so a changed index doesn't matter. Once, in the lerobot environment:
+
+```bash
+pip install pyobjc-framework-AVFoundation
+python tools/camera_ids.py            # each camera's number, name, serial and USB port
+```
+
+Put the two IDs in `so101.env` as `WRIST_CAM_ID` and `TOP_CAM_ID`. Use `SN:<serial>`. If both cameras show the same serial or none, use their `port:0x...` IDs, and keep each camera in its own USB port. Then check them:
+
+```bash
+python tools/camera_ids.py --check    # saves check_wrist.jpg and check_top.jpg
+```
+
+The wrist picture should show the gripper. From then on, the pages open the cameras with those IDs and save both IDs with every saved episode in `camera_ids.csv`, which is uploaded with the dataset. Plain `lerobot-*` commands still use `$CAMERAS`; refresh its numbers first with `export CAMERAS="$(python tools/camera_ids.py --cameras "$CAMERAS")"`.
+
 Now teleoperate with both feeds on screen:
 
 ```bash
@@ -319,7 +334,7 @@ Aim the corrections at what the reviews show it can't do yet. Here that means to
 | `QUANTILES normalization mode requires q01 and q99 stats` | Add `--policy.normalization_mapping='{"ACTION": "MEAN_STD", "STATE": "MEAN_STD", "VISUAL": "IDENTITY"}'` to the train command. |
 | 401 or 403 from `paligemma` | Accept the license in step 1, and check you're logged in with `hf auth whoami`. |
 | `latest frame is too old` (a camera sent nothing for 0.5 s) | Check whether the camera physically disconnected: `log show --last 10m --style compact \| grep Innomaker \| grep -c 'hardware connection lost'` (use your camera's name). Here the wrist camera dropped 193 times in one evening while the overhead camera on the same hub dropped once, so the fault was that camera's own cable, plug or port, not software or USB bandwidth. Reseat or replace the cable with strain relief at the wrist, swap hub ports, or plug it straight into the Mac. |
-| A camera shows black or the wrong view | Run `lerobot-find-cameras opencv` again; indexes can change after a replug. On this Mac `fourcc: MJPG` had no effect: LeRobot warns and keeps the default format. |
+| A camera shows black or the wrong view | Run `lerobot-find-cameras opencv` again; indexes can change after a replug. With camera IDs set (section 3), the pages find the cameras themselves. On this Mac `fourcc: MJPG` had no effect: LeRobot warns and keeps the default format. |
 | `Port 8101 is busy` | An earlier page is still running, often one stopped with Ctrl+C while the model was loading. Find it with `lsof -i :8101`, end it with `kill <PID>`, then start again. |
 | The leader arm moves to the follower and then drops at the end of a trial | That's the episodic mode's handover: it drives the leader to the follower's pose, then turns its motors off. Use the eval page (no leader), hold the leader when a trial ends, or add `--strategy.smooth_leader_to_follower_handover=false`. |
 | The arm swings back and forth between two tools | Use plain mode instead of real-time chunking (step 6). |
