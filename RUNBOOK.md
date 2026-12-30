@@ -125,7 +125,7 @@ lerobot-replay --robot.type=so101_follower --robot.port=$FOLLOWER_PORT --robot.i
 Then run the same record command with `--dataset.repo_id=$DATASET` and `--dataset.num_episodes=50`.
 
 - Don't move the cameras or the toolbox between episodes. Tape two corners of the toolbox.
-- Change only where the 3 tools sit, and at what angle, every episode. Spread them over the whole reachable table.
+- Change only where the 4 tools sit, and at what angle, every episode. Spread them over the whole reachable table.
 - Keep hands, screens and anything that looks like the tools out of the overhead view. A laptop screen in view changes between episodes, which a policy can latch onto.
 - Leave `--dataset.private=true` on, because the overhead camera can see your room.
 
@@ -258,14 +258,14 @@ Score trials with the eval page, a small page on top of LeRobot's episodic rollo
 
 Run it **without** the leader arm. The follower then goes back to its start pose by itself after every trial, so put it in its start pose before you begin.
 
-The earlier checkpoint did better here, so download it:
+Download the checkpoint to test. The one this project kept is the retrained model's 11,000-step checkpoint, which `tools/train_cloud.sh` uploads to `${POLICY}_v2`:
 
 ```bash
-hf download $POLICY --include "checkpoints/003500/pretrained_model/*" --local-dir outputs/ckpts
+hf download ${POLICY}_v2 --include "checkpoints/011000/pretrained_model/*" --local-dir outputs/ckpts
 ```
 
 ```bash
-python tools/eval_ui.py --strategy.type=episodic --policy.path=outputs/ckpts/checkpoints/003500/pretrained_model --robot.type=so101_follower --robot.port=$FOLLOWER_PORT --robot.id=follower --robot.cameras="$CAMERAS" --dataset.repo_id=$HF_USER/rollout_so101_tools_toolbox --dataset.num_episodes=20 --dataset.episode_time_s=90 --dataset.single_task="$TASK" --dataset.private=true --dataset.streaming_encoding=true --dataset.encoder_threads=2 --device=mps
+python tools/eval_ui.py --strategy.type=episodic --policy.path=outputs/ckpts/checkpoints/011000/pretrained_model --robot.type=so101_follower --robot.port=$FOLLOWER_PORT --robot.id=follower --robot.cameras="$CAMERAS" --dataset.repo_id=$HF_USER/rollout_so101_tools_toolbox --dataset.num_episodes=20 --dataset.episode_time_s=90 --dataset.single_task="$TASK" --dataset.private=true --dataset.streaming_encoding=true --dataset.encoder_threads=2 --device=mps
 ```
 
 - `--dataset.num_episodes` counts judged trials (pass or fail).
@@ -284,7 +284,7 @@ Score every checkpoint on the same fixed tool layouts, in the same order.
 5. **After a crash or a restart,** run the same command with `--continue` added. The page counts the trials already saved under that name and shows the next layout number. `--dataset.num_episodes` is then the total.
 6. **Best = the most passes, then the most tools in the box.**
 
-On the same settings and similar layouts, the final checkpoint got 6 of 20 tools in, and the 3,500-step checkpoint got 11 of 20 with one full pass. One published [SO-101 π0.5 run](https://huggingface.co/Project-IRA/TPSoSe2026_Pi05_LeRobot_SO101_Finetuning_V7_Full_V2) also saw later checkpoints get worse. Always compare.
+With the first model (50 demos), on the same settings and similar layouts, the final checkpoint got 6 of 20 tools in, and the 3,500-step checkpoint got 11 of 20 with one full pass. One published [SO-101 π0.5 run](https://huggingface.co/Project-IRA/TPSoSe2026_Pi05_LeRobot_SO101_Finetuning_V7_Full_V2) also saw later checkpoints get worse. Always compare.
 
 Then review the run:
 
@@ -307,10 +307,10 @@ Then check every episode before training. Here the limits came from the old demo
 LeRobot's DAgger mode runs the model with the leader arm connected. Press **Space** to pause the model; the leader is driven to the follower's position. Press **Tab** and take over to finish the grasp, **Tab** again to end the correction, then **Space** to hand back. Each correction is saved as its own episode:
 
 ```bash
-lerobot-rollout --strategy.type=dagger --policy.path=outputs/ckpts/checkpoints/003500/pretrained_model --robot.type=so101_follower --robot.port=$FOLLOWER_PORT --robot.id=follower --robot.cameras="$CAMERAS" --teleop.type=so101_leader --teleop.port=$LEADER_PORT --teleop.id=leader --dataset.repo_id=$HF_USER/rollout_so101_tools_toolbox_corrections --dataset.num_episodes=20 --dataset.single_task="$TASK" --dataset.private=true --device=mps
+lerobot-rollout --strategy.type=dagger --policy.path=outputs/ckpts/checkpoints/011000/pretrained_model --robot.type=so101_follower --robot.port=$FOLLOWER_PORT --robot.id=follower --robot.cameras="$CAMERAS" --teleop.type=so101_leader --teleop.port=$LEADER_PORT --teleop.id=leader --dataset.repo_id=$HF_USER/rollout_so101_tools_toolbox_corrections --dataset.num_episodes=20 --dataset.single_task="$TASK" --dataset.private=true --device=mps
 ```
 
-Aim the corrections at what the reviews show it can't do yet. Here that means tools on the right side of the table, tools by the cables at the far left, and tools touching each other.
+Aim the corrections at what the reviews show it can't do yet. Here that means finishing a grasp: strips at the box's left edge and near the arm's base, and the screwdriver near the base, beside the box and at the far edges.
 
 ## If something goes wrong
 

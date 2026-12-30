@@ -37,7 +37,7 @@
 
 The work that took the most care was finding out *why* something failed before changing anything. A few examples:
 
-- **A camera that kept cutting out.** The obvious theory was USB bandwidth. The macOS system log showed the wrist camera physically disconnecting 193 times in one evening, and swapping hub sockets proved the fault followed the camera. <ins>**Isolated to the camera's cable**</ins> instead of rewriting code that wasn't broken.
+- **A camera that kept cutting out.** The obvious theory was USB bandwidth. The macOS system log showed the wrist camera physically disconnecting 193 times in one evening, and swapping hub sockets proved the fault followed the camera. <ins>**Isolated to that camera or its cable**</ins> instead of rewriting code that wasn't broken. Replacing both fixed it.
 - **Arms 7° apart after calibration.** LeRobot's source showed a joint's zero is the middle of its calibration sweep. Matching the sweeps brought the arms to <ins>**under 0.5°**</ins>.
 - **A model the robot couldn't load.** A test run that cost about a dollar showed the cloud software had changed versions that day. Pinning versions <ins>**caught it before paying for a full training run**</ins>.
 
