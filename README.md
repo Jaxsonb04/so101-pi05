@@ -28,21 +28,20 @@
 - **Refit the 3D-printed parts to the real hardware.** Some of the published STL files didn't fit the real servos or the other printed parts once printed, so they were <ins>**edited in Bambu Studio and Blender**</ins> and test-printed until each part fit. The fixed files are in [hardware/](hardware/) ([details](#3d-printed-parts)).
 - **Brought up a full robot learning system.** Teleoperation at 60 Hz, two cameras, 153 recorded demonstrations, π0.5 fine-tuned on a cloud GPU, and the model driving the arm live from a MacBook.
 - **The arm did the whole task on its own:** <ins>**all four tools into the toolbox**</ins>, then <ins>**3 full passes**</ins> on a 20-layout test after retraining.
-- **Tracked down 33 problems** across mechanical, electrical, software and data, each traced to its root cause and written up in the [report](REPORT.md#7-fault-log).
+- **Tracked down 32 problems** across mechanical, electrical, software and data, each traced to its root cause and written up in the [report](REPORT.md#7-fault-log).
 - **Built the test tools the job needed:** a recording page, a scoring page, and a review tool that marks every pick, drop and pause on the video.
 - **Tested it like a fleet robot:** the same 20 layouts and the same rules for every model, every trial recorded and reviewed.
-- **Fixed a motor-safety bug in LeRobot:** motors switched on before they had a target. Reproduced it in tests first, then fixed it ([patch](patches/lerobot-so101-startup-shutdown.patch)).
+- **Found a motor-safety bug in LeRobot:** one motor's error at shutdown left the motors after it holding torque. Reproduced it in tests first, then fixed it locally ([patch](patches/lerobot-so101-startup-shutdown.patch)). LeRobot's later motor rewrite fixed it the same way.
 
 ## Problems found and fixed
 
 The work that took the most care was finding out *why* something failed before changing anything. A few examples:
 
 - **A camera that kept cutting out.** The obvious theory was USB bandwidth. The macOS system log showed the wrist camera physically disconnecting 193 times in one evening, and swapping hub sockets proved the fault followed the camera. <ins>**Isolated to the camera's cable**</ins> instead of rewriting code that wasn't broken.
-- **A robot that jumped on startup.** Traced to LeRobot switching torque on before giving the motors a target. <ins>**Fixed and covered by tests.**</ins>
 - **Arms 7° apart after calibration.** LeRobot's source showed a joint's zero is the middle of its calibration sweep. Matching the sweeps brought the arms to <ins>**under 0.5°**</ins>.
 - **A model the robot couldn't load.** A test run that cost about a dollar showed the cloud software had changed versions that day. Pinning versions <ins>**caught it before paying for a full training run**</ins>.
 
-All 33, with how each was found: [report, fault log](REPORT.md#7-fault-log).
+All 32, with how each was found: [report, fault log](REPORT.md#7-fault-log).
 
 ## Results
 
@@ -200,7 +199,7 @@ Every command: [runbook](RUNBOOK.md).
 | [BUILD_LOG.md](BUILD_LOG.md) | Day-by-day build log |
 | [RUNBOOK.md](RUNBOOK.md) | Every command, in order |
 | [tools/](tools/) | Recording page, scoring page, review tool, cloud training job |
-| [patches/](patches/lerobot-so101-startup-shutdown.patch) | LeRobot startup and shutdown fix, with tests |
+| [patches/](patches/lerobot-so101-startup-shutdown.patch) | LeRobot shutdown fix, with tests |
 | [hardware/](hardware/) | The two redesigned printed parts and the script that made the handle change |
 | [media/](media/) | Photos, videos, plots and raw joint data |
 
