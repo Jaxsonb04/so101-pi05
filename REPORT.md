@@ -39,7 +39,7 @@ Most of this project was integration and test work: getting hardware, firmware, 
 
 ## 3. Four faults worth reading
 
-These are the five that best show how I work: isolate before replacing, check the whole chain before blaming one part, and make the fix catch the problem next time.
+These are the four that best show how I work: isolate before replacing, check the whole chain before blaming one part, and make the fix catch the problem next time.
 
 ### The wrist camera that kept dropping out (electrical, isolated)
 
@@ -47,7 +47,7 @@ These are the five that best show how I work: isolate before replacing, check th
 **First guess, wrong:** both cameras share a USB hub, so I blamed bandwidth and tried a compressed video format. macOS ignores that setting, so it couldn't have been the fix.
 **Isolation:** the macOS system log showed the wrist camera physically disconnecting and reconnecting about 30 ms later, at the exact moment each recording stopped: **193 times in one evening**, against once for the overhead camera on the same hub. That ruled out my code (it happened with nothing running) and bandwidth. Reseating the plug didn't help: a 10-minute soak test still dropped after 80 seconds. Then I swapped the two cameras between hub sockets, and **the drops followed the camera, not the socket**.
 **Most likely cause:** the wrist camera's cable or plug, which flexes every time the arm moves.
-**Decision:** no automatic reconnect, because it would hide the fault without saving the interrupted take. A drop ends the episode being recorded, and the recording page picks up where it left off. A new cable is the fix.
+**Decision:** no automatic reconnect, because it would hide the fault without saving the interrupted take. A drop ends the episode being recorded, and the recording page picks up where it left off. The planned fix was a new cable.
 **Update, after the finish:** I replaced the wrist camera, cable included, and taped the new cable at the wrist for strain relief. The same 10-minute soak test came back clean, so the frequent drops are gone. The camera and cable were replaced together, so this doesn't tell the two apart.
 
 ### Shutdown left motors holding torque (software, motor safety)
