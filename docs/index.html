@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A robot arm that puts tools away | Jaxson Bie</title>
+<meta name="description" content="Jaxson Bie printed, wired and calibrated two SO-101 robot arms, then taught one to put tools in a toolbox. Watch the real run in 3D and on video.">
+<link rel="canonical" href="https://jaxsonb04.github.io/so101-pi05/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="A robot arm that puts tools away">
+<meta property="og:description" content="Jaxson Bie printed, wired and calibrated two SO-101 robot arms, then taught one to put tools in a toolbox. Watch the real run in 3D and on video.">
+<meta property="og:url" content="https://jaxsonb04.github.io/so101-pi05/">
+<meta property="og:image" content="https://jaxsonb04.github.io/so101-pi05/media/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="3D drawing of the black SO-101 robot arm reaching down">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#faf9f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b1917" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/MonaSans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="arm3d/arm3d.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="brand" href="#main">SO-101 arm</a>
+  <nav class="pages" aria-label="Sections"><a href="#run">The run</a><a href="#how">How it works</a><a href="#anatomy">Anatomy</a><a href="#results">Results</a><a href="#trouble">Trouble</a><a href="#build">The build</a></nav>
+  <details class="menu"><summary>Contents<svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></summary><nav aria-label="Contents"><a href="#run">The run</a><a href="#how">How it works</a><a href="#anatomy">Anatomy</a><a href="#results">Results</a><a href="#trouble">Trouble</a><a href="#build">The build</a></nav></details>
+  <a class="code" href="https://github.com/Jaxsonb04/so101-pi05">GitHub</a>
+</header>
+<main id="main" tabindex="-1">
+
+  <section class="panel putty hero" data-stage="hero">
+    <div class="lead">
+      <h1>I built a robot arm and taught it to put tools away.</h1>
+      <p class="what">I built two arms: one I move by hand, and one I trained on 50 demonstrations. On November 10, 2026 the trained one did the whole job alone.</p>
+      <p class="by"><b>Jaxson Bie</b>, built in six weeks</p>
+      <div class="go"><a class="btn" href="https://github.com/Jaxsonb04/so101-pi05/blob/main/REPORT.md">Full report</a><a class="btn quiet" href="https://github.com/Jaxsonb04/so101-pi05">Code</a><a class="btn quiet" href="https://github.com/Jaxsonb04/so101-pi05/raw/main/media/2026-11-10-first-pass-raw.mp4">Raw video</a></div>
+    </div>
+    <dl class="proof">
+      <div><dt>tools in the box, with no help</dt><dd>4 of 4</dd></div>
+      <div><dt>of recorded motion, replayed here</dt><dd>41 s</dd></div>
+      <div><dt>problems found and written up</dt><dd>32</dd></div>
+    </dl>
+    <div class="view" data-pose="replay"><picture><source srcset="media/arm-dark.webp" media="(prefers-color-scheme: dark)"><img class="still" src="media/arm-light.webp" width="1200" height="900" alt="3D drawing of the SO-101 robot arm: black printed parts and a two-jaw gripper"></picture></div>
+    <div class="player" role="group" aria-label="The run">
+      <button class="play" type="button" aria-label="Play"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path class="go-on" d="M5 2.500v13l11-6.500z"/><path class="pause" d="M4 3h3.500v12H4zM10.500 3H14v12h-3.500z"/></svg></button>
+      <input type="range" min="0" max="40.9" step="0.1" value="0" aria-label="Time in the run">
+      <span class="clock">0:00 / 0:41</span>
+      <p class="tools" hidden><span class="boxes" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="count">0 of 4 tools in the box</span></p>
+    </div>
+  </section>
+
+  <section class="panel deep run" id="run" data-stage="run">
+    <div class="head"><h2>The same 41 seconds<span class="in3d">, seen three ways</span></h2>
+      <p><span class="in3d">The 3D arm replays the joint angles the robot recorded 30 times a second. </span>The two cameras are what the robot saw.<span class="in3d"> One play button runs all three.</span></p></div>
+    <figure>
+      <div class="stage">
+        <div class="view" data-pose="replay"><img class="still" src="media/arm-dark.webp" width="1200" height="900" alt=""><span class="cam"><span class="in3d">3D replay</span><span class="flat">Arm illustration</span></span></div>
+        <div class="cams"><video muted playsinline controls preload="none" width="640" height="960" poster="media/run.webp" src="media/run.mp4" aria-label="Overhead and wrist camera video of the arm putting three bit strips and a screwdriver into a toolbox"></video><span class="cam a">Overhead camera</span><span class="cam b">Wrist camera</span></div>
+        <div class="player" role="group" aria-label="The run">
+      <button class="play" type="button" aria-label="Play"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path class="go-on" d="M5 2.500v13l11-6.500z"/><path class="pause" d="M4 3h3.500v12H4zM10.500 3H14v12h-3.500z"/></svg></button>
+      <input type="range" min="0" max="40.9" step="0.1" value="0" aria-label="Time in the run">
+      <span class="clock">0:00 / 0:41</span>
+      <p class="tools" hidden><span class="boxes" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="count">0 of 4 tools in the box</span></p>
+    </div>
+      </div>
+      <figcaption>Three bit strips and a screwdriver, at real speed. The arm also pauses while the model thinks. Those pauses aren't in the recording, so the job took longer than 41 seconds on the clock.</figcaption>
+    </figure>
+    <p class="links"><a href="https://github.com/Jaxsonb04/so101-pi05/raw/main/media/2026-11-10-first-pass-raw.mp4">Raw video</a><a href="https://github.com/Jaxsonb04/so101-pi05/blob/main/media/2026-11-10-first-pass-joints.csv">Joint data (CSV)</a></p>
+  </section>
+
+  <section class="wrap" id="how">
+    <div class="head"><h2>It learned from my own hands</h2>
+      <p>I never wrote code that says where the tools are. I moved one arm by hand, a second arm copied it, and a robot model called π0.5 learned from the recordings.</p></div>
+    <ol class="rail">
+      <li><b>Show</b><span>I move the leader arm. The follower copies it.</span></li>
+      <li><b>Record</b><span>Save both cameras, the joint angles, and pass or fail.</span></li>
+      <li><b>Check</b><span>Test every recording against limits from the best ones.</span></li>
+      <li><b>Train</b><span>Teach π0.5 on a rented cloud GPU.</span></li>
+      <li><b>Run</b><span>The model drives the arm from my MacBook.</span></li>
+      <li><b>Score</b><span>Test each retrained version on the same 20 layouts.</span></li>
+      <li><b>Improve</b><span>Record more where it struggles, then train again.</span></li>
+    </ol>
+    <div class="trio">
+      <figure><img src="media/teleop.webp" width="800" height="500" loading="lazy" alt="Two black robot arms clamped to a desk. The left arm copies the right one, which is moved by hand."><figcaption><b>Show.</b> The leader is on the right. The follower copies it at about 60 updates a second.</figcaption></figure>
+      <figure><img src="media/recording-page.webp" width="800" height="500" loading="lazy" alt="Recording page with a red timer bar, Pass, Fail and Cancel keys, and the wrist and overhead camera views"><figcaption><b>Record.</b> I made this page so one key starts a take and another marks it pass or fail. <a href="https://github.com/Jaxsonb04/so101-pi05/blob/main/tools/record_ui.py">Recording code</a></figcaption></figure>
+      <figure><img src="media/scoring-page.webp" width="800" height="500" loading="lazy" alt="Scoring page during a trial, with a timer, Pass, Fail, Go home and Mark keys, and both camera views"><figcaption><b>Score.</b> My scoring page times each trial, then sends the arm home. <a href="https://github.com/Jaxsonb04/so101-pi05/blob/main/tools/eval_ui.py">Scoring code</a></figcaption></figure>
+    </div>
+    <div class="flow haze">
+      <h3>What happens on every move</h3>
+      <p>The pictures and numbers are from 30.7 seconds into the run, just before it picks up the screwdriver.</p>
+      <ol>
+        <li><h4>It looks at the table</h4>
+          <div class="sees"><figure><img src="media/overhead.webp" width="480" height="360" loading="lazy" alt="Overhead view: bit strips in the open toolbox, the arm at the left"><figcaption>Overhead camera</figcaption></figure><figure><img src="media/wrist.webp" width="480" height="360" loading="lazy" alt="Wrist view: the screwdriver lying ahead of the gripper"><figcaption>Wrist camera</figcaption></figure></div>
+          <dl class="angles"><div><dt>Shoulder turn</dt><dd>-20.6°</dd></div><div><dt>Shoulder lift</dt><dd>39.8°</dd></div><div><dt>Elbow</dt><dd>-19.3°</dd></div><div><dt>Wrist tilt</dt><dd>80.2°</dd></div><div><dt>Wrist turn</dt><dd>9.5°</dd></div><div><dt>Gripper</dt><dd>14.7 of 100</dd></div></dl>
+          <p class="say">“Put the tools on the table into the toolbox”</p></li>
+        <li class="brain"><h4>The model plans</h4><strong>π0.5</strong><p>A robot model from Physical Intelligence, trained further on my recordings. In a speed test on my Mac with random weights, it took about 0.64 seconds to plan 1.7 seconds of motion.</p></li>
+        <li><h4>Six servos move for 1.7 seconds</h4><ul class="curves"><li>Shoulder turn<svg viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,26.0 6,26.0 12,26.0 18,26.0 24,26.0 29,25.9 35,24.8 41,21.7 47,16.7 53,11.4 59,6.3 65,2.0 71,7.7 76,15.4 82,18.9 88,18.8 94,18.8 100,18.9"/></svg></li><li>Shoulder lift<svg viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,5.0 6,2.9 12,2.0 18,2.7 24,4.7 29,5.7 35,5.9 41,11.4 47,19.1 53,24.0 59,26.0 65,26.0 71,24.2 76,22.3 82,18.4 88,13.6 94,10.0 100,6.1"/></svg></li><li>Elbow<svg viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,2.0 6,2.9 12,2.4 18,2.7 24,5.0 29,6.1 35,9.3 41,13.0 47,17.1 53,20.8 59,24.2 65,26.0 71,26.0 76,25.8 82,22.6 88,20.8 94,20.1 100,18.9"/></svg></li><li>Wrist tilt<svg viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,24.4 6,24.6 12,25.3 18,26.0 24,25.3 29,21.6 35,15.3 41,7.5 47,3.4 53,2.0 59,2.9 65,4.1 71,3.6 76,3.6 82,3.6 88,3.6 94,5.9 100,7.9"/></svg></li><li>Wrist turn<svg viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,21.9 6,21.6 12,21.4 18,21.4 24,21.0 29,20.7 35,19.9 41,19.9 47,20.7 53,21.0 59,23.5 65,26.0 71,23.5 76,21.9 82,18.9 88,13.8 94,7.6 100,2.0"/></svg></li><li>Gripper<svg viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,7.0 6,14.7 12,22.8 18,24.9 24,25.5 29,25.5 35,25.7 41,25.7 47,25.9 53,26.0 59,26.0 65,25.9 71,24.1 76,20.9 82,14.2 88,7.4 94,3.3 100,2.0"/></svg></li></ul><p class="say">Then it looks again.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="panel putty parts" id="anatomy" data-stage="parts">
+    <div class="head"><h2>Anatomy of the arm</h2>
+      <p>Six joints, six servos and a camera at the wrist. Pick a part to see what it does and what it taught me.</p></div>
+    <div class="left">
+      <div class="view" data-pose="reach"><picture><source srcset="media/reach-dark.webp" media="(prefers-color-scheme: dark)"><img class="still" src="media/reach-light.webp" width="1200" height="900" alt="3D drawing of the arm and its six joints"></picture><div class="tag" aria-hidden="true"><span></span></div></div>
+      <label class="apart">Take it apart<input type="range" min="0" max="100" value="0"></label>
+      <p class="hint"><span class="mouse">Click a part to read about it. Drag to turn the arm, or select it and use the arrow keys.</span><span class="touch">Tap a part to read about it. Drag sideways to turn the arm.</span></p>
+    </div>
+    <div class="list">
+        <details name="part" data-g="base"><summary><span>Base</span><svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></summary><p>Stands on the table and holds the first servo and the controller board.</p><p>The board's brass spacers wouldn't go into the printed mount. Holes 0.6 mm wider were too loose. 0.2 mm was snug.</p></details>
+        <details name="part" data-g="shoulder_pan"><summary><span>Shoulder turn</span><svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></summary><p>Swings the whole arm left and right.</p><p>After calibration this joint sat about 7° off the leader arm. Now, in the same hand-held pose, the two are under 0.5° apart.</p></details>
+        <details name="part" data-g="shoulder_lift"><summary><span>Shoulder lift</span><svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></summary><p>Tips the upper arm forward and back.</p><p>This is the one joint where both arms use the same 1:345 gearing. The leader's other joints are geared lower, so I can move it by hand.</p></details>
+        <details name="part" data-g="elbow_flex"><summary><span>Elbow</span><svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></summary><p>Folds and stretches the arm to reach near or far.</p><p>It reported an overload when I shut the arm down. That led me to a LeRobot bug that left some motors powered after an error. I fixed it locally. LeRobot had already fixed it the same way in newer code.</p></details>
+        <details name="part" data-g="wrist_flex"><summary><span>Wrist tilt</span><svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></summary><p>Tips the gripper up and down.</p><p>In the newer demonstrations I kept every grasp slow and straight down.</p></details>
+        <details name="part" data-g="wrist_roll"><summary><span>Wrist turn</span><svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></summary><p>Turns the gripper to line up with a tool.</p><p>I recorded extra demonstrations with bit strips lying at different angles.</p></details>
+        <details name="part" data-g="gripper" open><summary><span>Gripper</span><svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></summary><p>One jaw moves and one stays still.</p><p>In one demo, on the 0 to 100 opening scale, it read about 7 holding the screwdriver, 4.4 holding a strip by its edge and 2 when empty. A thin strip looks almost like nothing.</p></details>
+        <details name="part" data-g="camera_mount"><summary><span>Wrist camera mount</span><svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></summary><p>Holds a small USB camera that watches the jaws, 640 × 480 at 30 frames a second. The second camera looks down from a printed stand.</p><p>I compared six ways to lay this part on the printer before picking one.</p></details>
+        <details name="part" data-g="servos"><summary><span>All six servos</span><svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></summary><p>Feetech STS3215, one for each joint, all with 1:345 gearing. They're drawn here as plain boxes, about their real size.</p><p>The leader arm mixes three gear ratios, so I sorted all 12 servos by their box labels before building.</p></details>
+        <details name="part" data-g="printed"><summary><span>Printed parts</span><svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></summary><p>Every structural part is PLA+ from a Bambu Lab P1S. This model is made from the files I printed.</p><p>Printed holes come out tighter than the drawing, so I edited the parts that didn't fit and printed small tests first.</p></details>
+    </div>
+  </section>
+
+  <section class="wrap" id="results">
+    <div class="head"><h2>3 full passes in 20, and one skill left to teach</h2>
+      <p>In the 20-layout test, a full pass means all four tools in the box within 90 seconds, hands off.</p></div>
+    <div class="score">
+      <div>
+        <table>
+          <thead><tr><td></td><th scope="col">First model</th><th scope="col">Retrained</th></tr></thead>
+          <tbody>
+            <tr class="sum"><th scope="row">Tools in the box</th><td>11 of 20</td><td>42 of 80</td></tr>
+            <tr class="sum"><th scope="row">Full passes</th><td>1 of 5</td><td>3 of 20</td></tr>
+            <tr><th scope="row">Right side of the table</th><td>No tools</td><td>14 of 20, its best zone</td></tr>
+            <tr><th scope="row">Learned from</th><td>50 demos</td><td>120 checked demos</td></tr>
+            <tr><th scope="row">Tested on</th><td>5 trials, easier layouts</td><td>20 fixed layouts</td></tr>
+          </tbody>
+        </table>
+        <p class="note">More data fixed the spot it was aimed at. The first model averaged 2.2 tools per trial on its 5 easier layouts. The retrained one averaged 2.1 on these 20 harder ones.</p>
+        <p class="note">The retrained column is the version I kept, saved after 11,000 training steps. A second version also got 42 of 80.</p>
+      </div>
+      <div class="test">
+        <fieldset class="zones" disabled>
+          <legend><b>The 20-layout test, one tile each</b><span>A filled square is a tool that ended up in the box.</span></legend>
+          <div class="zone"><p><span>Right, where the first model got nothing</span><b>14 of 20</b></p><div class="tiles"><label class="tile"><input type="radio" name="layout" value="6" data-got="2" data-zone="right"><span class="vh">Layout 6, 2 of 4 tools</span><span class="cells" aria-hidden="true"><i class=on></i><i class=on></i><i></i><i></i></span></label><label class="tile"><input type="radio" name="layout" value="7" data-got="3" data-zone="right"><span class="vh">Layout 7, 3 of 4 tools</span><span class="cells" aria-hidden="true"><i class=on></i><i class=on></i><i class=on></i><i></i></span></label><label class="tile"><input type="radio" name="layout" value="8" data-got="1" data-zone="right"><span class="vh">Layout 8, 1 of 4 tools</span><span class="cells" aria-hidden="true"><i class=on></i><i></i><i></i><i></i></span></label><label class="tile"><input type="radio" name="layout" value="9" data-got="4" data-zone="right" checked><span class="vh">Layout 9, 4 of 4 tools</span><span class="cells" aria-hidden="true"><i class=on></i><i class=on></i><i class=on></i><i class=on></i></span></label><label class="tile"><input type="radio" name="layout" value="10" data-got="4" data-zone="right"><span class="vh">Layout 10, 4 of 4 tools</span><span class="cells" aria-hidden="true"><i class=on></i><i class=on></i><i class=on></i><i class=on></i></span></label></div></div>
+          <div class="zone"><p><span>Left and front</span><b>10 of 20</b></p><div class="tiles"><label class="tile"><input type="radio" name="layout" value="1" data-got="2" data-zone="left and front"><span class="vh">Layout 1, 2 of 4 tools</span><span class="cells" aria-hidden="true"><i class=on></i><i class=on></i><i></i><i></i></span></label><label class="tile"><input type="radio" name="layout" value="2" data-got="4" data-zone="left and front"><span class="vh">Layout 2, 4 of 4 tools</span><span class="cells" aria-hidden="true"><i class=on></i><i class=on></i><i class=on></i><i class=on></i></span></label><label class="tile"><input type="radio" name="layout" value="3" data-got="2" data-zone="left and front"><span class="vh">Layout 3, 2 of 4 tools</span><span class="cells" aria-hidden="true"><i class=on></i><i class=on></i><i></i><i></i></span></label><label class="tile"><input type="radio" name="layout" value="4" data-got="1" data-zone="left and front"><span class="vh">Layout 4, 1 of 4 tools</span><span class="cells" aria-hidden="true"><i class=on></i><i></i><i></i><i></i></span></label><label class="tile"><input type="radio" name="layout" value="5" data-got="1" data-zone="left and front"><span class="vh">Layout 5, 1 of 4 tools</span><span class="cells" aria-hidden="true"><i class=on></i><i></i><i></i><i></i></span></label></div></div>
+          <div class="zone"><p><span>Far left</span><b>8 of 16</b></p><div class="tiles"><label class="tile"><input type="radio" name="layout" value="11" data-got="2" data-zone="far left"><span class="vh">Layout 11, 2 of 4 tools</span><span class="cells" aria-hidden="true"><i class=on></i><i class=on></i><i></i><i></i></span></label><label class="tile"><input type="radio" name="layout" value="12" data-got="2" data-zone="far left"><span class="vh">Layout 12, 2 of 4 tools</span><span class="cells" aria-hidden="true"><i class=on></i><i class=on></i><i></i><i></i></span></label><label class="tile"><input type="radio" name="layout" value="13" data-got="2" data-zone="far left"><span class="vh">Layout 13, 2 of 4 tools</span><span class="cells" aria-hidden="true"><i class=on></i><i class=on></i><i></i><i></i></span></label><label class="tile"><input type="radio" name="layout" value="14" data-got="2" data-zone="far left"><span class="vh">Layout 14, 2 of 4 tools</span><span class="cells" aria-hidden="true"><i class=on></i><i class=on></i><i></i><i></i></span></label></div></div>
+          <div class="zone"><p><span>Mixed and hard</span><b>10 of 24</b></p><div class="tiles"><label class="tile"><input type="radio" name="layout" value="15" data-got="1" data-zone="mixed and hard"><span class="vh">Layout 15, 1 of 4 tools</span><span class="cells" aria-hidden="true"><i class=on></i><i></i><i></i><i></i></span></label><label class="tile"><input type="radio" name="layout" value="16" data-got="1" data-zone="mixed and hard"><span class="vh">Layout 16, 1 of 4 tools</span><span class="cells" aria-hidden="true"><i class=on></i><i></i><i></i><i></i></span></label><label class="tile"><input type="radio" name="layout" value="17" data-got="2" data-zone="mixed and hard"><span class="vh">Layout 17, 2 of 4 tools</span><span class="cells" aria-hidden="true"><i class=on></i><i class=on></i><i></i><i></i></span></label><label class="tile"><input type="radio" name="layout" value="18" data-got="2" data-zone="mixed and hard"><span class="vh">Layout 18, 2 of 4 tools</span><span class="cells" aria-hidden="true"><i class=on></i><i class=on></i><i></i><i></i></span></label><label class="tile"><input type="radio" name="layout" value="19" data-got="1" data-zone="mixed and hard"><span class="vh">Layout 19, 1 of 4 tools</span><span class="cells" aria-hidden="true"><i class=on></i><i></i><i></i><i></i></span></label><label class="tile"><input type="radio" name="layout" value="20" data-got="3" data-zone="mixed and hard"><span class="vh">Layout 20, 3 of 4 tools</span><span class="cells" aria-hidden="true"><i class=on></i><i class=on></i><i class=on></i><i></i></span></label></div></div>
+        </fieldset>
+        <figure><div id="peek" role="img" aria-label="Overhead photo of layout 9, with the tools on the table"></div><figcaption><b id="peek-a">Layout 9: 4 of 4 tools, a full pass</b><br><span id="peek-b">How the table looked at the start. Zone: right</span></figcaption></figure>
+      </div>
+      <div class="cover">
+        <h3>Where I had shown it tools</h3>
+        <p>Each dot is a spot where a tool started in a demonstration. The line marks the right edge of the box.</p>
+        <div class="pair">
+          <figure><img src="media/coverage-before.webp" width="640" height="438" loading="lazy" alt="Overhead photo with white dots crowded left of and below the toolbox, and almost none to the right"><figcaption><b>Before: 8% on the right.</b> 50 demonstrations.</figcaption></figure>
+          <figure><img src="media/coverage-after.webp" width="640" height="438" loading="lazy" alt="Overhead photo with green dots spread over the left, the front and the right side of the table"><figcaption><b>After: 40% on the right.</b> 120 demonstrations.</figcaption></figure>
+        </div>
+      </div>
+      <p class="gap"><b>What's left is finishing a grasp.</b> Every failed trial came down to a grasp that doesn't close on the tool. The next step is to record corrections at exactly those moments.</p>
+    </div>
+  </section>
+
+  <section class="panel haze" id="trouble">
+    <div class="head"><h2>Trouble along the way</h2>
+      <p>Most of the work was finding out why something failed before changing anything. Here are four of the 32 problems.</p></div>
+    <ol class="stories">
+      <li><div><span class="num">193</span><h3>The camera that kept cutting out</h3></div><dl><div><dt>What I saw</dt><dd>Recordings stopped because the wrist camera went silent for half a second.</dd></div><div><dt>How I found it</dt><dd>I blamed USB bandwidth and was wrong. The Mac's system log showed 193 disconnects in one evening. I swapped the sockets on the hub, and the fault followed the camera.</dd></div><div><dt>The fix</dt><dd>A new camera and cable, taped at the wrist for strain relief. The same 10-minute test then ran clean.</dd></div></dl></li>
+      <li><div><span class="num">7°</span><h3>The arms that didn't line up</h3></div><dl><div><dt>What I saw</dt><dd>The follower's base sat a few degrees off the leader's, even after I calibrated both again.</dd></div><div><dt>How I found it</dt><dd>LeRobot's code showed that a joint's zero is the middle of the range you sweep. I had swung the two bases by different amounts.</dd></div><div><dt>The fix</dt><dd>I matched the two ranges. Held in the same pose, the bases are now under 0.5° apart.</dd></div></dl></li>
+      <li><div><span class="num">$1</span><h3>The model my Mac couldn't load</h3></div><dl><div><dt>What I saw</dt><dd>A short cloud test failed. The next one finished, but my Mac couldn't load the model it made.</dd></div><div><dt>How I found it</dt><dd>The cloud software had been updated that same day, and about half of the model's weights had new names.</dd></div><div><dt>The fix</dt><dd>The cloud job now installs the exact versions I run. A test of about a dollar caught it before I paid for the full run.</dd></div></dl></li>
+      <li><div><span class="num">8%</span><h3>The side I barely showed it</h3></div><dl><div><dt>What I saw</dt><dd>The first model never put away a tool from the right side.</dd></div><div><dt>How I found it</dt><dd>I mapped where the tools sat in all 50 demonstrations. Only 8% of those spots were on the right.</dd></div><div><dt>The fix</dt><dd>I recorded 103 more, starting on the right. In the 120 demos I kept for retraining, 40% of the spots were on that side. It went from no tools there to its best zone.</dd></div></dl></li>
+    </ol>
+    <a class="btn" href="https://github.com/Jaxsonb04/so101-pi05/blob/main/REPORT.md#7-fault-log">See all 32 problems</a>
+  </section>
+
+  <section class="wrap" id="build">
+    <div class="head"><h2>Built from parts</h2>
+      <p>Two arms, 12 servos and two cameras. I printed every structural part, and edited the ones that didn't fit.</p></div>
+    <div class="photos">
+      <figure><img src="media/printing.webp" width="640" height="853" loading="lazy" alt="Black arm parts on the plate of a 3D printer"><figcaption>Arm parts on the printer</figcaption></figure>
+      <figure><img src="media/motors.webp" width="640" height="853" loading="lazy" alt="Servo boxes, black printed parts and a controller board on a desk"><figcaption>Setting up the servos, one at a time</figcaption></figure>
+      <figure><img src="media/assembly.webp" width="640" height="853" loading="lazy" alt="Close view of the shoulder joint and upper arm on its base"><figcaption>The shoulder on its base</figcaption></figure>
+      <figure><img src="media/camera-stand.webp" width="640" height="853" loading="lazy" alt="Tall printed tower with a camera board on top, next to the arm and the open toolbox"><figcaption>The stand for the overhead camera</figcaption></figure>
+    </div>
+    <div class="specs">
+      <div><h3>Parts</h3><dl>
+        <div><dt>Arms</dt><dd>Two SO-101s: a leader I move by hand, and a follower</dd></div>
+        <div><dt>Printing</dt><dd>PLA+ on a Bambu Lab P1S</dd></div>
+        <div><dt>Servos</dt><dd>12 Feetech STS3215, in three gear ratios</dd></div>
+        <div><dt>Controllers</dt><dd>2 Waveshare servo boards</dd></div>
+        <div><dt>Cameras</dt><dd>2 USB cameras, one on the wrist and one overhead</dd></div>
+        <div><dt>Software</dt><dd>LeRobot and my own tools, on a MacBook Pro (M3 Max)</dd></div>
+      </dl></div>
+      <div><h3>Two parts I changed to fit</h3><dl>
+        <div><dt>Controller mount</dt><dd>The board's spacers didn't go in. I made the holes 0.2 mm wider. <a href="https://github.com/Jaxsonb04/so101-pi05/blob/main/hardware/WaveShare_Mounting_Plate_SO101_Holes_Plus_0p2mm.stl">Mount STL</a></dd></div>
+        <div><dt>Leader handle</dt><dd>It didn't slide into its mount. I made the slot 1 mm wider and kept the outside the same. <a href="https://github.com/Jaxsonb04/so101-pi05/blob/main/hardware/Handle_SO101_Slot_Plus_1mm_Upright.stl">Handle STL</a></dd></div>
+      </dl></div>
+    </div>
+  </section>
+</main>
+
+<footer class="panel deep foot">
+  <div><h2>Read the whole story</h2>
+    <div class="go"><a class="btn" href="https://github.com/Jaxsonb04/so101-pi05/blob/main/REPORT.md">Full report</a><a class="btn quiet" href="https://github.com/Jaxsonb04/so101-pi05/blob/main/BUILD_LOG.md">Build log</a><a class="btn quiet" href="https://github.com/Jaxsonb04/so101-pi05">Code</a><a class="btn quiet" href="https://github.com/Jaxsonb04">Jaxson on GitHub</a></div></div>
+  <div>
+    <p>Arm design by <a href="https://github.com/TheRobotStudio/SO-ARM100">TheRobotStudio</a> (Apache-2.0). π0.5 by <a href="https://github.com/Physical-Intelligence/openpi">Physical Intelligence</a>. Robot software by <a href="https://github.com/huggingface/lerobot">Hugging Face LeRobot</a>. 3D drawing style from <a href="https://github.com/wheresryan22/anatomy">Anatomy</a> (MIT). <a href="arm3d/LICENSES.txt">Licences</a>.</p>
+    <p>I did the building, wiring and testing myself. Claude Code helped me read the LeRobot source, write diagnostic scripts and keep notes.</p>
+  </div>
+</footer>
+</body>
+</html>
