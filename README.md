@@ -11,6 +11,7 @@
 </p>
 
 <p align="center">
+  <a href="https://jaxsonb04.github.io/so101-pi05/"><b>Project page, with the arm in 3D</b></a> ·
   <a href="REPORT.md"><b>Full project report</b></a> ·
   <a href="#highlights">Highlights</a> ·
   <a href="#problems-found-and-fixed">Problems fixed</a> ·
@@ -200,6 +201,7 @@ Every command: [runbook](RUNBOOK.md).
 | [RUNBOOK.md](RUNBOOK.md) | Every command, in order |
 | [tools/](tools/) | Recording page, scoring page, review tool, cloud training job |
 | [patches/](patches/lerobot-so101-startup-shutdown.patch) | LeRobot shutdown fix, with tests |
+| [docs/](docs/) | The [project page](https://jaxsonb04.github.io/so101-pi05/): plain HTML, no build step |
 | [hardware/](hardware/) | The two redesigned printed parts and the script that made the handle change |
 | [media/](media/) | Photos, videos, plots and raw joint data |
 
