@@ -156,8 +156,8 @@
   const chosen = () => show($("[name=layout]:checked"));
   for (const t of $$(".tile")) { t.addEventListener("pointerenter", mouse(() => show($("input", t)))); t.addEventListener("change", chosen); }
   $(".zones").addEventListener("pointerleave", chosen);
-  // Fetch every photo at the first touch of the tiles, so a photo never lags its caption
-  $(".zones").addEventListener("pointerenter", () => { for (const r of $$("[name=layout]")) new Image().src = `media/layouts/${r.value}.webp`; }, { once: true });
+  // Fetch every photo when someone reaches the tiles, so a photo doesn't lag its caption
+  for (const e of ["pointerenter", "focusin"]) $(".zones").addEventListener(e, () => { for (const r of $$("[name=layout]")) new Image().src = `media/layouts/${r.value}.webp`; }, { once: true });
   $(".zones").disabled = false; chosen();
 
   // Contents menu and the current section
