@@ -244,7 +244,7 @@ thead td{width:30%}
 .zones:enabled .tile:hover .cells{background:var(--line)}
 .tile input:checked~.cells{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ink)}
 .tile input:focus-visible~.cells{box-shadow:0 0 0 2px var(--paper),0 0 0 5px var(--acc)}
-#peek{aspect-ratio:376/252;border-radius:18px;background:#171412 url(media/layouts.webp) no-repeat;background-size:510.64% auto;background-position:74.87% 35.56%}
+#peek{display:block;width:100%;aspect-ratio:376/252;border-radius:18px;background:#171412;object-fit:cover;object-position:bottom}
 .test{display:grid;gap:28px 64px}
 .pair{display:grid;gap:20px}
 .cover h3+p{margin:8px 0 20px;color:var(--soft);max-width:44em}
