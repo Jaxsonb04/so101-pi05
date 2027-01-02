@@ -300,5 +300,7 @@ thead td{width:30%}
   th,td{padding-right:8px;font-size:16px}
 }
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
-@media(prefers-reduced-motion:reduce){*,::before,::after,::details-content{transition-duration:.01ms!important;animation:none!important}}
+@media(prefers-reduced-motion:reduce){*,::before,::after{transition-duration:.01ms!important;animation:none!important}
+  /* on its own: a browser that doesn't know it drops the whole rule */
+  ::details-content{transition-duration:.01ms!important}}
 @media print{.bar,.player,.apart,.hint{display:none!important}}
